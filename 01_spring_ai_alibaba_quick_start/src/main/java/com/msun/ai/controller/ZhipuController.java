@@ -1,5 +1,6 @@
 package com.msun.ai.controller;
 
+import com.msun.ai.advisor.MemoryAdvisor;
 import com.msun.ai.entity.Book;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.SystemMessage;
@@ -23,26 +24,31 @@ import reactor.core.publisher.Flux;
 public class ZhipuController {
     private final ChatClient chatClient;
     private final ChatModel chatModel;
+
     public ZhipuController(ChatModel chatModel, ChatClient.Builder chatClient) {
         this.chatModel = chatModel;
         this.chatClient = chatClient.build();
     }
+
     @RequestMapping("/simple")
     public String simple(@RequestParam String message) {
         return chatModel.call(message);
     }
+
     @RequestMapping("/message")
     public String message(@RequestParam String message) {
         SystemMessage systemMessage = new SystemMessage("你是一个公路车教练");
         UserMessage userMessage = new UserMessage(message);
         return chatModel.call(systemMessage, userMessage);
     }
+
     @RequestMapping("/stream")
     public Flux<String> stream(@RequestParam String message) {
         SystemMessage systemMessage = new SystemMessage("你是一个公路车教练");
         UserMessage userMessage = new UserMessage(message);
         return chatModel.stream(systemMessage, userMessage);
     }
+
     @RequestMapping("/chatClient/message")
     public Flux<String> chatClientMessage() {
         SystemMessage systemMessage = new SystemMessage("你是一个公路车教练");
@@ -52,11 +58,22 @@ public class ZhipuController {
                 .content();
 
     }
+
     @RequestMapping("/chatClient/call")
     public Book chatClientCall(@RequestParam String message) {
         SystemMessage systemMessage = new SystemMessage("你是一个图书推荐官");
         UserMessage userMessage = new UserMessage(message);
         return chatClient.prompt(new Prompt(systemMessage, userMessage))
                 .call().entity(Book.class);
+    }
+
+    @RequestMapping("/chatClient/memory")
+    public String chatClientMemory(@RequestParam String message, @RequestParam String conversationId) {
+        return chatClient.prompt().system("你是一个图书推荐官").user(message).advisors(new MemoryAdvisor()).advisors(
+                        advisorSpec -> {
+                            advisorSpec.param("conversationId", conversationId);
+                        }
+                )
+                .call().content();
     }
 }
