@@ -115,13 +115,31 @@ public class GraphConfiguration {
                 }
             }
         }));
+        //对生成的英文进行打分
+        stateGraph.addNode("ScoreGeneratedEnglishSentences", AsyncNodeAction.node_async(new NodeAction() {
+            @Override
+            public Map<String, Object> apply(OverAllState state) throws Exception {
+                String translate = state.data().get("translateEnglish").toString();
+                String score =
+                        chatClient.prompt().system("请对英文距离结果打分，good还是bad，进输出good还是bad即可").user(translate).call().content();
+                log.info("英文长句打分:{}", score.trim());
+                if (score.contains("good"))
+                    return Map.of("score", "good");
+                return Map.of("score", "bad");
+            }
+        }));
 
         stateGraph.addEdge(StateGraph.START, "GenerateEnglishSentences");
         stateGraph.addEdge("GenerateEnglishSentences", "CheckGeneratedEnglishSentences");
         stateGraph.addConditionalEdges("CheckGeneratedEnglishSentences", AsyncEdgeAction.edge_async(
                 state -> {
                     return state.value("result", "success");
-                }), Map.of("success", "TranslateToChinese", "failure",
+                }), Map.of("success", "ScoreGeneratedEnglishSentences", "failure",
+                "GenerateEnglishSentences"));
+        stateGraph.addConditionalEdges("ScoreGeneratedEnglishSentences", AsyncEdgeAction.edge_async(
+                state -> {
+                    return state.value("score", "good");
+                }), Map.of("good", "TranslateToChinese", "bad",
                 "GenerateEnglishSentences"));
         stateGraph.addEdge("TranslateToChinese", StateGraph.END);
         // 添加 PlantUML 打印
