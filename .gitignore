@@ -38,5 +38,6 @@ build/
 .claude
 .idea
 .mvn
+.flattened-pom.xml
 ### Mac OS ###
 .DS_Store

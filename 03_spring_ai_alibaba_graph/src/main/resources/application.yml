@@ -1,0 +1,17 @@
+server:
+  port:
+    8888
+  servlet:
+    encoding:
+      charset: utf-8
+      enabled: true
+      force: true
+spring:
+  ai:
+    zhipuai:
+      api-key: d81c516b3b2047dbba4c3e82a7a1cb2c.Z8PwQphAlfREbZQL
+      base-url: "https://open.bigmodel.cn/api/paas"
+      # 配置 模型地址
+      chat:
+        options:
+          model: glm-4.5

@@ -10,6 +10,8 @@
     <packaging>pom</packaging>
     <modules>
         <module>01_spring_ai_alibaba_quick_start</module>
+        <module>02_spring_ai_alibaba_rag</module>
+        <module>03_spring_ai_alibaba_graph</module>
     </modules>
 
     <properties>
